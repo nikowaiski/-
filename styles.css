@@ -1,0 +1,492 @@
+/* Задачи — список дел.
+   Дизайн-система по методологии unslop (Damir Sokolovsky, CC BY 4.0):
+   тёплая «бумажная» палитра, 4px-сетка отступов, один акцент, тихий хром. */
+
+:root {
+  color-scheme: light;
+
+  --bg: #f7f4ee;
+  --surface: #fdfbf7;
+  --raised: #efe9df;
+  --ink: #1f1b16;
+  --secondary: #5e554a;
+  --muted: #7b7266;
+  --paper: #fdfbf7;
+  --hairline: rgba(31, 27, 22, 0.08);
+  --hairline-strong: rgba(31, 27, 22, 0.14);
+  --accent: #c2410c;
+  --green: #16a34a;
+
+  --font-ui: 'Golos Text', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'Lora', Georgia, 'Times New Roman', serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Consolas, monospace;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--bg);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+ul {
+  list-style: none;
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Одна анимация появления, короткий подъём */
+
+.app {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 56px 24px 64px;
+  animation: enter 320ms var(--ease) both;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Шапка */
+
+.title {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: 32px;
+  line-height: 1.2;
+}
+
+.date {
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--secondary);
+}
+
+/* Добавление */
+
+.add {
+  display: flex;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.add-input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--raised);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 10px;
+  transition: border-color 150ms var(--ease);
+}
+
+.add-input::placeholder {
+  color: var(--secondary);
+}
+
+.add-input:focus {
+  border-color: var(--ink);
+}
+
+.add-button {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 20px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--paper);
+  background: var(--ink);
+  border-radius: 10px;
+  transition: background-color 150ms var(--ease), transform 120ms var(--ease);
+}
+
+.add-button:hover {
+  background: #3a322a;
+}
+
+.add-button:active {
+  transform: scale(0.98);
+}
+
+/* Карточка списка */
+
+.card {
+  margin-top: 24px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 12px 32px rgba(31, 27, 22, 0.06);
+}
+
+.card-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px 4px;
+}
+
+.filters {
+  display: flex;
+  gap: 4px;
+}
+
+.filter {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+  color: var(--secondary);
+  border-radius: 8px;
+  transition: background-color 150ms var(--ease), color 150ms var(--ease);
+}
+
+.filter:hover {
+  background: var(--raised);
+  color: var(--ink);
+}
+
+.filter.is-active {
+  background: var(--raised);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.clear-button {
+  height: 32px;
+  padding: 0 8px;
+  font-size: 13px;
+  color: var(--secondary);
+  border-radius: 8px;
+  transition: color 150ms var(--ease);
+}
+
+.clear-button:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Строки задач */
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 16px;
+  transition: opacity 150ms var(--ease), transform 150ms var(--ease);
+}
+
+/* Разделитель через inset-тень: не влияет на высоту строки */
+
+.row + .row {
+  box-shadow: inset 0 1px 0 var(--hairline);
+}
+
+.row.is-leaving {
+  opacity: 0;
+  transform: translateX(8px);
+}
+
+.check {
+  position: relative;
+  display: block;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+}
+
+.check input {
+  position: absolute;
+  inset: 0;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.check .box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  background: transparent;
+  border: 1.5px solid rgba(31, 27, 22, 0.3);
+  border-radius: 5px;
+  transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
+}
+
+.check:hover .box {
+  border-color: var(--ink);
+}
+
+.check .box svg {
+  width: 11px;
+  height: 9px;
+  stroke: var(--paper);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  stroke-dasharray: 14;
+  stroke-dashoffset: 14;
+}
+
+.check input:checked + .box {
+  background: var(--green);
+  border-color: var(--green);
+}
+
+.check input:checked + .box svg {
+  stroke-dashoffset: 0;
+}
+
+.check input:focus-visible + .box {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Момент завершения: галочка прорисовывается */
+
+.box svg.draw {
+  animation: draw 220ms var(--ease) both;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 14;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.task-text {
+  flex: 1;
+  min-width: 0;
+  align-self: center;
+  overflow-wrap: break-word;
+  transition: color 150ms var(--ease);
+}
+
+/* Подпись: чернильное зачёркивание */
+
+.task-text.is-done {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-color: rgba(31, 27, 22, 0.65);
+  text-decoration-thickness: 1.5px;
+}
+
+.delete {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  color: var(--muted);
+  border-radius: 6px;
+  transition: color 150ms var(--ease), background-color 150ms var(--ease);
+}
+
+.delete::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+
+.delete:hover {
+  color: var(--ink);
+  background: var(--raised);
+}
+
+/* Пустое состояние */
+
+.empty {
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.empty-icon svg {
+  display: block;
+  margin: 0 auto;
+  color: var(--muted);
+}
+
+.empty-title {
+  margin-top: 16px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.empty-sub {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--secondary);
+}
+
+/* Подвал карточки: прогресс */
+
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--hairline);
+}
+
+.progress {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Момент: ключевая цифра ведёт строку */
+
+.progress-count {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.bar {
+  width: 72px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(31, 27, 22, 0.1);
+  overflow: hidden;
+}
+
+.bar-fill {
+  width: 100%;
+  height: 100%;
+  background: var(--ink);
+  border-radius: 2px;
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 300ms var(--ease), background-color 300ms var(--ease);
+}
+
+.bar-fill.is-complete {
+  background: var(--green);
+}
+
+/* Мобильная ширина */
+
+@media (max-width: 480px) {
+  .app {
+    padding: 32px 16px 48px;
+  }
+
+  .title {
+    font-size: 26px;
+  }
+
+  .add {
+    gap: 8px;
+  }
+
+  .add-button {
+    padding: 0 16px;
+  }
+
+  .card-toolbar {
+    padding: 12px 12px 4px;
+  }
+
+  .row {
+    padding: 10px 12px;
+  }
+
+  .card-footer {
+    padding: 12px;
+  }
+
+  .empty {
+    padding: 40px 16px;
+  }
+}
+
+/* Уважение к настройкам пользователя */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Задачи — простой список дел</title>
+  <meta name="description" content="Простой список задач: добавляйте, отмечайте выполненные и удаляйте — список сохраняется в браузере.">
+  <meta name="theme-color" content="#f7f4ee">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f1b16'/%3E%3Cpath d='M9.5 16.5l4.5 4.5 8.5-9.5' fill='none' stroke='%23fdfbf7' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500&family=JetBrains+Mono&family=Lora:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <h1 class="title">Задачи</h1>
+      <p class="date" id="date"></p>
+    </header>
+
+    <form class="add" id="add-form" autocomplete="off">
+      <label class="sr-only" for="new-task">Новая задача</label>
+      <input class="add-input" id="new-task" type="text" placeholder="Новая задача" maxlength="200">
+      <button class="add-button" type="submit">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M8 3.5v9M3.5 8h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        Добавить
+      </button>
+    </form>
+
+    <section class="card">
+      <div class="card-toolbar" id="card-toolbar">
+        <div class="filters" role="group" aria-label="Фильтры задач">
+          <button class="filter is-active" type="button" data-filter="all" aria-pressed="true">Все</button>
+          <button class="filter" type="button" data-filter="active" aria-pressed="false">Активные</button>
+          <button class="filter" type="button" data-filter="done" aria-pressed="false">Выполненные</button>
+        </div>
+        <button class="clear-button" id="clear-done" type="button" hidden>Очистить выполненные</button>
+      </div>
+
+      <ul class="list" id="list"></ul>
+
+      <div class="empty" id="empty" hidden>
+        <div class="empty-icon" id="empty-icon"></div>
+        <p class="empty-title" id="empty-title"></p>
+        <p class="empty-sub" id="empty-sub"></p>
+      </div>
+
+      <footer class="card-footer" id="card-footer">
+        <p class="progress" id="progress" role="status" aria-live="polite"><span class="progress-count" id="progress-count"></span> выполнено</p>
+        <div class="bar" aria-hidden="true">
+          <div class="bar-fill" id="bar-fill"></div>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <template id="row-template">
+    <li class="row">
+      <label class="check">
+        <input type="checkbox">
+        <span class="box">
+          <svg viewBox="0 0 12 10" aria-hidden="true">
+            <path d="M1.5 5.5l3 3 6-7"/>
+          </svg>
+        </span>
+      </label>
+      <span class="task-text"></span>
+      <button class="delete" type="button" aria-label="Удалить задачу">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </li>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
